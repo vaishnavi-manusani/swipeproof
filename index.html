@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lock designer</title>
+<meta name="claude:search" content="A short strategy game and simulator about card tokenization. The player guards twelve card payments in four rounds with $28, choosing a plain card, a shop-locked token, or a token with an OTP, on one of two cards. Every move is written to a hash-linked record, and clicking a block shows whether it was the best move and what would have been better. An illustrated guide opens first, and players can retry the same payments. Pink cartoon look with a thief. Also a blockchain ledger demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap">
+<style>
+:root{--rose:#ffb3c6;--ink:#2b0f3a;--blue:#2350e0;--red:#e3263a;--gold:#ffd23f;--mint:#c9f4ee}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:light;background:var(--rose);color:var(--ink);font:17px/1.5 Fredoka,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.1;font-weight:700}h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(25px,3.2vw,36px)}h3{font-size:20px}
+p{margin:0;max-width:66ch}.band{padding:clamp(24px,3.6vw,52px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+button{font:600 17px/1.25 Fredoka,system-ui,sans-serif;color:var(--ink);min-height:44px;padding:10px 18px;border:3px solid var(--ink);border-radius:14px;background:#fff;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button.go{background:var(--gold);box-shadow:0 4px 0 var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<style>
+.top{padding-bottom:18px}.top .in{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:center}
+nav,#lv{display:flex;flex-wrap:wrap;gap:8px}nav button[aria-pressed=true],#lv button[aria-pressed=true]{background:var(--ink);color:#fff}
+</style>
+<header class="band top"><div class="in"><h1>Lock designer</h1><nav aria-label="Pages"><button data-v="guide">Guide</button><button data-v="play">Play</button></nav></div></header>
+<main>
+<div id="guide">
+<style>
+.lead{padding-top:0}.lead .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:end}.lead p{font-size:20px;margin-bottom:16px}.lead svg{display:block;width:100%}
+.steps{background:#fff}.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:16px 40px;padding:28px 0;border-bottom:3px dashed var(--rose);align-items:center}.step:first-of-type{padding-top:8px}.step:last-of-type{border:0}.step h2{margin-bottom:10px;font-size:clamp(23px,2.8vw,31px)}.step p+p{margin-top:10px}
+.pic{background:var(--mint);border-radius:22px;padding:18px}.pic svg{max-width:62px}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;text-align:center}.tri svg{display:block;margin:0 auto 6px}.tri b{display:block}.tri span{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips b{border:3px solid var(--ink);border-radius:12px;padding:6px 12px;background:#fff;font-size:20px}.chips .big{background:#ffc4cc}
+.pic table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.pic td,.pic th{padding:8px 4px;text-align:right;border-bottom:2px solid #a9e2d9}.pic th{font-weight:500;font-size:15px}.pic td:first-child,.pic th:first-child{text-align:left;font-weight:600}
+.mini{display:flex;align-items:center}.mini div{flex:1;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:8px;font-size:15px;line-height:1.25}.mini div b{display:block}.mini i{flex:0 0 16px;height:5px;background:var(--ink)}
+.real{background:var(--blue);color:#fff}.real p{margin-top:14px}
+@media(max-width:720px){.lead .in,.step{grid-template-columns:minmax(0,1fr)}.tri span{font-size:14px}}
+</style>
+<section class="band lead"><div class="in"><div style="padding-bottom:24px"><p>You run security for a card company. Twelve payments are on their way, and thieves want them. You have $28 to protect them all.</p><button class="go" data-v="play">Start playing</button></div><div id="hero"></div></div></section>
+<section class="band steps"><div class="in">
+<div class="step"><div><h2>Your job: pick a lock for each payment</h2><p>Payments arrive one at a time, in 4 rounds of 3. You see the amount and choose how to protect it.</p><p>If a thief gets through, you refund the full amount. If your money runs out, the game ends.</p></div><div class="pic chips"><b>$4</b><b>$15</b><b class="big">$52</b><p style="flex-basis:100%">A stolen $4 payment barely hurts. A stolen $52 payment ends your game.</p></div></div>
+<div class="step"><div><h2>Three locks: stronger ones cost more</h2><p>A <b>token</b> is a stand-in number that works only at one shop. The shop never keeps the real card number, so a stolen token is hard to use anywhere else. Swapping the real number for a token is called <b>card tokenization</b>.</p><p>An <b>OTP</b> is a one-time code the customer types in, which adds a second check.</p></div><div class="pic tri" id="three"></div></div>
+<div class="step"><div><h2>Two cards: each is good at something</h2><p>The Everyday card is cheap to replace and has the cheapest plain payments. The Shield card has cheaper tokens and OTPs, but a new one costs more.</p><p>Each card lasts 5 payments. Moving from one to the other costs $1 every time.</p></div><div class="pic" id="fees"></div></div>
+<div class="step"><div><h2>The trick: look at what is coming</h2><p>Suppose you are on the Shield card and a $4 payment sits between big ones. Going to the Everyday card and back costs $2, which is more than you would save. So you stay.</p></div><div class="pic chips"><b class="big">$50</b><b>$4</b><b class="big">$55</b><b class="big">$48</b><p style="flex-basis:100%">Stay on the Shield card for all four.</p></div></div>
+<div class="step"><div><h2>The record: every move becomes a block</h2><p>Each block carries a code worked out from its own contents and the code of the block before it. Change an old block and every code after it stops matching. Blockchains link their records in the same way.</p><p>Click any block to see whether your move was the best one, and what would have been better.</p></div><div class="pic mini"><div><b>Block 1</b>Token, $15<br>Best move</div><i></i><div><b>Block 2</b>Plain, $50<br>Big miss</div><i></i><div><b>Block 3</b>Switch card<br>Best move</div></div></div>
+<div class="step"><div><h2>Then try to beat yourself</h2><p>After 12 payments you get a score out of 100. It measures your choices, not your luck. Study your misses, then play the same payments again and aim higher.</p></div><div class="pic"><button class="go" data-v="play">Start playing</button></div></div>
+</div></section>
+<section class="band real"><div class="in"><h2>What is real here, and what is made up</h2>
+<p><b>Real:</b> card tokens stand in for card numbers and are usually tied to one shop or device. Blockchains do link blocks with codes like these, made with a method called SHA-256.</p>
+<p><b>Made up:</b> the prices, theft chances and payments. Ordinary tokens do not run out after five uses. That rule is closer to limited-use virtual cards.</p>
+<p><b>Not a full blockchain:</b> this record sits in one browser. A real blockchain keeps copies on many computers that must agree on each new block.</p></div></section>
+</div>
+
+<div id="play" hidden>
+<style>
+.game{padding-top:0}#lv{margin-bottom:16px}.board{background:#fff;border:4px solid var(--ink);border-radius:28px;box-shadow:0 9px 0 var(--ink);overflow:hidden}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--ink);color:#fff;padding:12px 20px;gap:10px}.stat b{display:block;font-size:26px;line-height:1.1}
+.scene{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;padding:22px 22px 0;background:var(--mint);align-items:end}
+.bill{align-self:center;padding-bottom:20px}.amt{font-size:clamp(58px,9vw,92px);font-weight:700;line-height:1}
+.scene svg{width:100%;display:block}#thief{transition:transform .35s}#thief.up{transform:translateY(-62px)}
+#last{padding:12px 22px;font-weight:500;border-block:4px solid var(--ink);background:var(--gold);max-width:none;min-height:56px}#last.bad{background:var(--red);color:#fff}
+.locks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:20px 22px 18px}
+.locks button{display:grid;gap:4px;justify-items:center;padding:14px 8px}.locks button:not(:disabled):hover{background:var(--mint)}.locks svg{width:62px}.locks .fee{font-size:26px;font-weight:700}.locks small{font-size:15px;font-weight:400}
+.end{padding:26px 22px;display:grid;gap:18px}.end .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.end .nums div{background:var(--mint);border-radius:16px;padding:14px}.nums b{display:block;font-size:34px;line-height:1.1}
+.score{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:end}.score b{font-size:84px;line-height:.9}
+.bars{display:grid;gap:8px;margin-top:10px}.bars div{display:grid;grid-template-columns:190px minmax(0,1fr) 64px;gap:10px;align-items:center}.bars i{display:block;height:22px;border-radius:7px;background:#c9bfd2}.bars .me i{background:var(--red)}.bars .b i{background:var(--blue)}.bars .me span,.bars .b span{font-weight:600}.bars b{text-align:right;font-variant-numeric:tabular-nums}
+.today{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px;font-size:15px}.today b{border:2px solid var(--ink);border-radius:9px;padding:2px 8px;background:#fff}.today b.big{background:#ffc4cc}.today b.now{background:var(--gold)}.today b.done{opacity:.35;text-decoration:line-through}
+.wallet{padding:0 22px 24px;display:grid;gap:14px}.wallet table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.wallet th,.wallet td{padding:8px 6px;text-align:right;border-bottom:2px solid #eadff0}.wallet th{font-size:14px;font-weight:500}.wallet th:first-child,.wallet td:first-child{text-align:left}.wallet .on{background:var(--mint)}.wallet .on td:first-child{font-weight:700}.wallet td b{color:var(--blue)}
+.need{padding:22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+@media(max-width:600px){.scene{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);gap:8px;padding:16px 14px 0}.locks{padding:14px;gap:8px}.locks button{padding:10px 4px;font-size:15px}.locks svg{width:46px}.locks small{font-size:14px}.stat{padding:10px 14px}.stat b{font-size:21px}.end .nums{grid-template-columns:minmax(0,1fr)}.bars div{grid-template-columns:118px minmax(0,1fr) 54px;font-size:15px}.wallet{padding:0 14px 18px}.wallet th,.wallet td{padding:7px 3px;font-size:14px}.wallet th{font-size:13px}}
+</style>
+<section class="band game" aria-label="Game"><div class="in"><div id="lv" role="group" aria-label="Level"></div><div class="board" id="board"></div></div></section>
+<style>
+.led{background:#fff}.led p{margin-top:10px}#tr{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#tr button[aria-pressed=true]{background:var(--ink);color:#fff}
+#seal{padding:10px 16px;border-radius:12px;background:var(--mint);font-weight:500;max-width:none}#seal.bad{background:var(--red);color:#fff}
+#chain{display:flex;gap:22px;overflow-x:auto;list-style:none;margin:16px 0 0;padding:4px 4px 16px}#chain li{flex:0 0 172px;position:relative}#chain li+li::before{content:"";position:absolute;left:-22px;top:50%;width:22px;height:5px;background:var(--ink)}#chain li.brk::before{background:repeating-linear-gradient(90deg,var(--red) 0 5px,transparent 5px 9px)!important}
+#chain button{width:100%;height:100%;min-height:128px;display:flex;flex-direction:column;gap:3px;align-items:flex-start;text-align:left;font-weight:500;font-size:16px;padding:12px}#chain button[aria-pressed=true]{outline:4px solid var(--blue)}#chain .brk button{border-color:var(--red);border-style:dashed}#chain small{font-size:14px;font-weight:400}
+.tag{margin-top:auto;border-radius:8px;padding:2px 9px;font-size:14px;font-weight:600;background:#eee5f2}.t0{background:#bdf0e4}.t1{background:var(--gold)}.t2{background:var(--red);color:#fff}
+#info{border:4px solid var(--ink);border-radius:22px;padding:20px;margin-top:6px;background:var(--mint);display:grid;gap:12px}#info p{margin:0}#info .bars{background:#fff;border-radius:14px;padding:14px;margin:0}.codes{font-size:15px;overflow-wrap:anywhere}.codes code{font-family:ui-monospace,Menlo,monospace}
+</style>
+<section class="band led" aria-label="Record"><div class="in"><h2>Your moves, as a linked record</h2><p>Click a block to see if it was the best move.</p><div id="tr"></div><p id="seal" role="status"></p><ol id="chain"></ol><div id="info" role="region" aria-label="Move review"></div></div></section>
+</div>
+</main>
+<style>footer{background:var(--ink);color:#fff}</style>
+<footer class="band"><div class="in"><p>Lock designer is a learning project about card tokenization, fraud and cost.</p></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n),usd=n=>(n<0?'−$':'$')+(n%1?Math.abs(n).toFixed(2):Math.abs(n)),usd2=n=>'$'+n.toFixed(2),pct=x=>+(x*100).toFixed(1)+'%';
+
+/* ---------- Rules: change these numbers to rebalance the game ---------- */
+const RULES={rounds:4,perRound:3,start:28,uses:5,switchFee:1,stay:.4,maxSpend:21},N=RULES.rounds*RULES.perRound;
+const LOCKS=['Plain card','Token','Token + OTP'];
+const CARDS=[{n:'Everyday card',fees:[1,2,3],price:1,c:['#4f78ff','#1c3fc0']},{n:'Shield card',fees:[1.25,1.55,1.85],price:3.5,c:['#f2566b','#b3122a']}];
+const RISK={low:[.08,.02,.005],mid:[.2,.05,.01],high:[.4,.1,.02]};
+const CLUE={low:'A shop she uses every week, in her own city',mid:'First visit to this shop, in her own city',high:'First visit, from a city she has never been to'};
+const SIZES=[[2,6],[12,18],[40,60]],ODDS=[.45,.2,.35];
+const SHOPS=['Food app','Music app','Shoe shop','Grocery site','Cab app','Bookshop','Phone shop','Travel site','Toy shop','Garden shop'];
+const LEVELS=[{n:'1. Learn',t:'You can see theft chances and the next four payments.'},{n:'2. Read the clues',t:'Theft chances are hidden. Familiar shops are safer, odd places are riskier.'},{n:'3. No preview',t:'Upcoming payments are hidden. Big ones tend to arrive together.'}];
+
+/* ---------- SHA-256, the code used to link the blocks ---------- */
+const K=[],H0=[];{const f=x=>((x-Math.floor(x))*2**32)|0;for(let p=2;K.length<64;p++){let q=true;for(let i=2;i*i<=p;i++)if(p%i===0)q=false;if(q){if(H0.length<8)H0.push(f(Math.sqrt(p)));K.push(f(Math.cbrt(p)))}}}
+function sha(s){
+ const b=[...new TextEncoder().encode(s)],L=b.length*8;b.push(128);while(b.length%64!==56)b.push(0);
+ b.push(0,0,0,0,L>>>24&255,L>>>16&255,L>>>8&255,L&255);
+ const H=[...H0],r=(x,n)=>x>>>n|x<<32-n;
+ for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=b[o+i*4]<<24|b[o+i*4+1]<<16|b[o+i*4+2]<<8|b[o+i*4+3];
+  for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=w[i-16]+(r(x,7)^r(x,18)^x>>>3)+w[i-7]+(r(y,17)^r(y,19)^y>>>10)|0}
+  let [a,c,d,e,f,g,h,k]=H;
+  for(let i=0;i<64;i++){const t=k+(r(f,6)^r(f,11)^r(f,25))+(f&g^~f&h)+K[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&c^a&d^c&d)|0;k=h;h=g;g=f;f=e+t|0;e=d;d=c;c=a;a=t+u|0}
+  [a,c,d,e,f,g,h,k].forEach((v,i)=>H[i]=H[i]+v|0)}
+ return H.map(v=>(v>>>0).toString(16).padStart(8,'0')).join('')}
+
+
+/* ---------- Game logic ---------- */
+const round2=x=>Math.round(x*100)/100;
+const cost=(p,c,k)=>CARDS[c].fees[k]+RISK[p.risk][k]*p.amt;
+const bestLock=(p,c)=>[0,1,2].reduce((a,k)=>cost(p,c,k)<cost(p,c,a)?k:a,0);
+/* Lowest average cost from this point to the last payment, checking every mix of switches and new cards */
+function planner(pays){const memo={};const V=(i,c,a,b)=>{if(i>=pays.length)return 0;const id=[i,c,a,b].join();if(id in memo)return memo[id];let best=Infinity;
+  for(const d of[c,1-c]){const w=[a,b];let x=d===c?0:RULES.switchFee;if(!w[d]){x+=CARDS[d].price;w[d]=RULES.uses}w[d]--;best=Math.min(best,x+cost(pays[i],d,bestLock(pays[i],d))+V(i+1,d,w[0],w[1]))}return memo[id]=best};return V}
+/* Every move open to the player now, with its average cost for the rest of the game */
+function options(pays,T,V=planner(pays)){const{i,on:c,uses:u}=T,p=pays[i],o=[];
+ if(u[c]){const w=[...u];w[c]--;for(const k of[0,1,2])o.push({id:'l'+k,q:cost(p,c,k)+V(i+1,c,w[0],w[1])})}
+ else{const w=[...u];w[c]=RULES.uses;o.push({id:'buy',q:CARDS[c].price+V(i,c,w[0],w[1])})}
+ o.push({id:'swap',q:RULES.switchFee+V(i,1-c,u[0],u[1])});return o}
+const lowest=o=>o.reduce((a,b)=>b.q<a.q-1e-6?b:a);
+const priceOf=(T,id)=>id==='swap'?RULES.switchFee:id==='buy'?CARDS[T.on].price:CARDS[T.on].fees[+id[1]];
+function step(T,id){if(id==='swap')T.on=1-T.on;else if(id==='buy')T.uses[T.on]=RULES.uses;else{T.uses[T.on]--;T.i++}}
+function deal(level){for(;;){const pick=()=>{const r=Math.random();return r<ODDS[0]?0:r<ODDS[0]+ODDS[1]?1:2};let s=pick();
+  const pays=Array.from({length:N},()=>{if(Math.random()>RULES.stay)s=pick();const[x,y]=SIZES[s];return{amt:x+R(y-x+1),shop:SHOPS[R(SHOPS.length)],risk:level===1?['low','mid','high'][R(3)]:'mid'}});
+  /* Keep only sets that $28 can cover and that reward at least one switch */
+  const T={i:0,on:0,uses:[RULES.uses,RULES.uses]},V=planner(pays);let paid=0,sw=0;while(T.i<N){const b=lowest(options(pays,T,V)).id;paid+=priceOf(T,b);sw+=b==='swap';step(T,b)}
+  if(paid<=RULES.maxSpend&&sw&&sw<=4)return pays}}
+const newTry=()=>({i:0,cash:RULES.start,on:0,uses:[RULES.uses,RULES.uses],luck:Array.from({length:N},Math.random),blocks:[],miss:0,lost:0,safe:0,over:false,bad:false,last:''});
+const fresh=level=>{const pays=deal(level);return{level,pays,top:planner(pays)(0,0,RULES.uses,RULES.uses),tries:[newTry()]}};
+const score=(G,T)=>Math.round(100*G.top/(G.top+T.miss));
+const text=b=>[b.n,b.id,b.card,b.shop,b.amt,b.paid,b.stolen,b.cash,b.prev].join('|');
+function move(G,T,id){const o=options(G.pays,T),b=lowest(o),me=o.find(x=>x.id===id),p=G.pays[T.i],paid=priceOf(T,id),isLock=id[0]==='l',B={n:T.blocks.length+1,pay:T.i,id,card:T.on,empty:!T.uses[T.on],shop:p.shop,amt:p.amt,risk:p.risk,paid,stolen:false,o,best:b.id,gap:Math.max(0,me.q-b.q)};
+ T.miss+=B.gap;T.cash=round2(T.cash-paid);
+ if(isLock){B.stolen=T.luck[T.i]<RISK[p.risk][+id[1]];if(B.stolen){T.lost+=Math.min(T.cash,p.amt);T.cash=Math.max(0,round2(T.cash-p.amt))}else T.safe++}
+ T.bad=B.stolen;step(T,id);
+ T.last=id==='swap'?`Switched to the ${CARDS[T.on].n} for ${usd(paid)}.`:id==='buy'?`New ${CARDS[T.on].n}, good for ${RULES.uses} payments.`:B.stolen?`Stolen! The refund was ${usd(p.amt)}${T.cash?'':', which emptied your bank'}.`:`Safe. The ${usd(p.amt)} payment went through.`;
+ B.cash=T.cash;B.prev=T.blocks.length?T.blocks[T.blocks.length-1].hash:'0'.repeat(64);B.hash=sha(text(B));T.blocks.push(B);
+ if(T.i>=N||stuck(T))T.over=true}
+const need=(T,c)=>CARDS[c].fees[0]+(T.uses[c]?0:CARDS[c].price);
+const stuck=T=>T.cash<Math.min(need(T,T.on),RULES.switchFee+need(T,1-T.on));
+
+/* ---------- Move review ---------- */
+const nameOf=(b,id)=>id==='swap'?`Switch to ${CARDS[1-b.card].n}`:id==='buy'?`Buy a new ${CARDS[b.card].n}`:LOCKS[+id[1]];
+const grade=b=>b.gap<.005?0:b.gap<1?1:2,GRADE=['Best move','Small miss','Big miss'];
+function reason(b){const c=CARDS[b.card],other=CARDS[1-b.card],k=+b.id[1],bk=+b.best[1],lock=b.id[0]==='l',bl=b.best[0]==='l',sum=k=>{const r=RISK[b.risk][k];return`${usd(c.fees[k])} fee + ${pct(r)} of ${usd(b.amt)} = ${usd2(c.fees[k]+r*b.amt)}`};
+ if(b.gap<.005){if(lock)return`On average, this lock costs ${sum(k)}. No other move from here works out cheaper.`;
+  return b.id==='swap'?`The ${other.n} saves enough on the coming payments to earn back the ${usd(RULES.switchFee)} switch.`:`You needed this card for the payments ahead, so replacing it was cheaper than switching.`}
+ if(lock&&bl)return`${LOCKS[k]}: ${sum(k)}. ${LOCKS[bk]}: ${sum(bk)}. ${bk>k?`On a ${usd(b.amt)} payment, the extra protection was worth paying for.`:`You paid for more protection than a ${usd(b.amt)} payment needs.`}`;
+ if(b.best==='swap')return`Switching to the ${other.n} here was better. It saves more on this and the coming payments than the ${usd(RULES.switchFee)} it costs.`;
+ if(b.id==='swap')return`Staying on the ${c.n} was better. The switch costs ${usd(RULES.switchFee)}, and the coming payments do not save you that much.`;
+ return`${nameOf(b,b.best)} would have worked out cheaper for the payments ahead.`}
+
+/* ---------- Drawing ---------- */
+const lock='<rect x="22" y="34" width="36" height="28" rx="6" fill="#ffd23f"/><path d="M29 34v-8a11 11 0 0 1 22 0v8" fill="none"/><circle cx="40" cy="47" r="4" fill="#2b0f3a"/>';
+const ICON=['<rect x="10" y="20" width="60" height="40" rx="7" fill="#7fa0ff"/><path d="M10 32h60"/><path d="M20 48h16"/>',lock,`<g transform="translate(-12 0)">${lock}</g><rect x="52" y="20" width="22" height="42" rx="5" fill="#c9f4ee"/><path d="M58 38h10M58 46h10"/>`].map(x=>`<svg viewBox="0 0 80 72" aria-hidden="true"><g stroke="#2b0f3a" stroke-width="4" stroke-linecap="round">${x}</g></svg>`);
+const scene=G=>`<svg viewBox="0 0 420 250" role="img" aria-label="${CARDS[G.on].n} with ${G.uses[G.on]} of ${RULES.uses} uses left${G.bad?'. The thief is pleased.':''}">
+<defs><linearGradient id="c" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${CARDS[G.on].c[0]}"/><stop offset="1" stop-color="${CARDS[G.on].c[1]}"/></linearGradient></defs>
+<g id="thief" class="${G.bad?'up':''}" stroke="#2b0f3a" stroke-width="5" stroke-linejoin="round"><path d="M112 250v-90q0-82 96-82t96 82v90z" fill="#5b4a6b"/><path d="M128 128q0-48 80-48t80 48z" fill="#3b2a4b"/><ellipse cx="208" cy="142" rx="66" ry="44" fill="#ffd9b8"/><path d="M143 134q65-30 130 0q-4 30-34 26q-16-3-31-15q-15 12-31 15q-30 4-34-26z" fill="#2b0f3a"/><circle cx="180" cy="141" r="9" fill="#fff"/><circle cx="236" cy="141" r="9" fill="#fff"/><circle cx="183" cy="${G.bad?138:144}" r="4" fill="#2b0f3a"/><circle cx="239" cy="${G.bad?138:144}" r="4" fill="#2b0f3a"/><path d="${G.bad?'M184 168q24 20 48 0':'M192 172h32'}" fill="none"/></g>
+<g><path d="M0 214h420v36H0z" fill="#ff8fab"/><path d="M0 214h420" stroke="#2b0f3a" stroke-width="5"/><rect x="58" y="130" width="304" height="126" rx="20" fill="#2b0f3a" opacity=".25"/><rect x="50" y="118" width="304" height="140" rx="20" fill="url(#c)" stroke="#2b0f3a" stroke-width="5"/><path d="M50 152h304v26H50z" fill="#2b0f3a"/>
+<text x="74" y="143" font-size="19" font-weight="600" fill="#fff">${CARDS[G.on].n}</text>${Array.from({length:RULES.uses},(_,i)=>`<circle cx="${84+i*46}" cy="212" r="15" fill="${i<G.uses[G.on]?'#ffd23f':'none'}" stroke="${i<G.uses[G.on]?'#2b0f3a':'#fff'}" stroke-width="4"/>`).join('')}</g></svg>`;
+let S={v:5,lv:0,g:[fresh(0),null,null]},G=S.g[0],T=G.tries[0],see=0,pick=-1;const KEY='lock-designer-5';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const feeTable=T=>`<table><thead><tr><th>${T?'Your cards':'Card'}</th><th>Plain</th><th>Token</th><th>With OTP</th>${T?'<th>Uses left</th>':''}<th>New one</th></tr></thead><tbody>${CARDS.map((c,i)=>`<tr class="${T&&i===T.on?'on':''}"><td>${c.n}</td>${c.fees.map((f,k)=>`<td>${f<CARDS[1-i].fees[k]?`<b>${usd(f)}</b>`:usd(f)}</td>`).join('')}${T?`<td>${T.uses[i]}</td>`:''}<td>${usd(c.price)}</td></tr>`).join('')}</tbody></table>`;
+const bars=(a,max)=>`<div class="bars">${a.map(x=>`<div class="${x.c||''}"><span>${x.t}</span><i style="width:${Math.max(2,x.v/max*100)}%"></i><b>${x.s}</b></div>`).join('')}</div>`;
+
+function draw(){
+ $('lv').innerHTML=LEVELS.map((l,i)=>`<button data-l="${i}" aria-pressed="${i===S.lv}">${l.n}</button>`).join('');
+ const c=CARDS[T.on],o=CARDS[1-T.on],n=G.tries.length,stat=`<div class="stat"><div>Round<b>${Math.min(RULES.rounds,Math.floor((T.over?Math.max(0,T.i-1):T.i)/RULES.perRound)+1)} of ${RULES.rounds}</b></div><div>Your bank<b>${usd(T.cash)}</b></div><div>Payment<b>${Math.min(N,T.over?T.i:T.i+1)} of ${N}</b></div></div>`;
+ if(T.over)finish(stat);else{
+ const p=G.pays[T.i],empty=!T.uses[T.on],chip=(x,cl='')=>`<b class="${cl||(x.amt>=40?'big':'')}">${usd(x.amt)}</b>`,next=G.pays.slice(T.i+1,T.i+5);
+ const ahead=n>1?`<div class="today">${G.pays.map((x,i)=>chip(x,i<T.i?'done':i===T.i?'now':'')).join('')}</div>`:S.lv===2?'<div class="today"><span>Next payments are hidden</span></div>':next.length?`<div class="today"><span>Next</span>${next.map(x=>chip(x)).join('')}</div>`:'<div class="today"><span>This is the last payment</span></div>';
+ $('board').innerHTML=stat+`<div class="scene"><div class="bill"><h2>${p.shop}</h2><div class="amt">${usd(p.amt)}</div><p>${S.lv===1?CLUE[p.risk]:'Which lock, on which card?'}</p>${ahead}</div>${scene(T)}</div>
+ <p id="last" role="status" class="${T.bad?'bad':''}">${T.last||(n>1?`Try ${n}. Same payments, new thieves. You can now see all ${N} payments.`:LEVELS[S.lv].t)}</p>
+ ${empty?`<div class="need"><p>This card is used up.</p><button class="go" data-m="buy" ${T.cash<need(T,T.on)?'disabled':''}>Buy a new ${c.n}, ${usd(c.price)}</button></div>`:`<div class="locks">${LOCKS.map((l,k)=>`<button data-m="l${k}" ${T.cash<c.fees[k]?'disabled':''}>${ICON[k]}<span>${l}</span><span class="fee">${usd(c.fees[k])}</span><small>${S.lv===1?'Theft chance hidden':pct(RISK[p.risk][k])+' theft chance'}</small></button>`).join('')}</div>`}
+ <div class="wallet">${feeTable(T)}<div><button data-m="swap" ${T.cash<RULES.switchFee+need(T,1-T.on)?'disabled':''}>Switch to ${o.n}, ${usd(RULES.switchFee)}</button></div></div>`}
+ record()}
+
+function finish(stat){const s=score(G,T),done=T.i>=N,n=G.tries.length,w=T.blocks.reduce((a,b)=>b.gap>a.gap?b:a),good=T.blocks.filter(b=>grade(b)===0).length;
+ $('board').innerHTML=stat+`<p id="last" role="status" class="${T.bad?'bad':''}">${T.last}</p><div class="end"><div class="score"><b>${s}</b><h2>out of 100<br>${s===100?'A perfect plan':s>=90?'Very close to perfect':s>=75?'Good, with room to improve':'Plenty to improve'}</h2></div>
+ <p>${done?`You made it through all ${N} payments with ${usd(T.cash)} left.`:`Your money ran out after ${T.i} of ${N} payments. The score covers the moves you made.`} The score compares your choices with the best possible ones and leaves out luck.</p>
+ <div class="nums"><div><b>${good} of ${T.blocks.length}</b>best moves</div><div><b>${T.safe}</b>payments protected</div><div><b>${usd(T.lost)}</b>lost to thieves</div></div>
+ ${n>1?`<div><h3>Your tries on these payments</h3>${bars(G.tries.map((t,i)=>({t:'Try '+(i+1)+(t.i<N?', ran out':''),v:score(G,t),s:score(G,t),c:i===n-1?'b':''})),100)}</div>`:''}
+ ${w.gap>=.005?`<p><b>Your costliest move was block ${w.n}.</b> ${nameOf(w,w.id)} cost about ${usd2(w.gap)} more than the best move.</p>`:''}
+ <div style="display:flex;flex-wrap:wrap;gap:10px"><button class="go" id="again">Try these payments again</button>${w.gap>=.005?'<button id="worst">Review that move</button>':''}<button id="new">New payments</button>${S.lv<2?'<button id="nextlv">Next level</button>':''}</div></div>`;
+ $('again').onclick=()=>{T=newTry();G.tries.push(T);if(G.tries.length>6)G.tries.splice(1,1);see=G.tries.length-1;pick=-1;draw();save()};
+ $('new').onclick=()=>{S.g[S.lv]=null;go(S.lv)};if($('nextlv'))$('nextlv').onclick=()=>go(S.lv+1);
+ if($('worst'))$('worst').onclick=()=>{see=G.tries.length-1;pick=w.n-1;record();$('info').scrollIntoView({block:'center'})}}
+
+function record(){const t=G.tries[see],open=t.over||S.lv!==2,L=t.blocks;
+ $('tr').innerHTML=G.tries.length>1?G.tries.map((_,i)=>`<button data-t="${i}" aria-pressed="${i===see}">Try ${i+1}</button>`).join(''):'';
+ let prev='0'.repeat(64),bad=-1;const now=L.map((b,i)=>{const h=sha(text({...b,prev}));if(h!==b.hash&&bad<0)bad=i;return prev=h});
+ $('seal').className=bad<0?'':'bad';$('seal').textContent=!L.length?'Your first move will create block 1.':bad<0?`${L.length} ${L.length===1?'block':'blocks'}, and every code matches. Nothing has been changed.`:`Block ${bad+1} was changed, so its code no longer matches${L.length-bad>1?`. Every block after it is broken too`:''}.`;
+ $('chain').innerHTML=L.map((b,i)=>`<li class="${bad>=0&&i>=bad?'brk':''}"><button data-b="${i}" aria-pressed="${i===pick}"><b>Block ${b.n}</b><span>${b.id[0]==='l'?`${LOCKS[+b.id[1]]}, ${usd(b.amt)}`:nameOf(b,b.id)}</span><small>${b.id[0]==='l'?(b.stolen?'Stolen':'Safe'):'Paid '+usd(b.paid)}</small>${open?`<span class="tag t${grade(b)}">${GRADE[grade(b)]}</span>`:''}</button></li>`).join('');
+ const b=L[pick];$('info').hidden=!L.length;if(!L.length)return;
+ if(!b){$('info').innerHTML='<p>Pick a block above to review that move.</p>';return}
+ const max=Math.max(...b.o.map(x=>x.q)),real=b.was??b.amt,f={...b,amt:real};
+ $('info').innerHTML=`<h3>Block ${b.n}: ${b.id[0]==='l'?`${LOCKS[+b.id[1]]} for a ${usd(real)} payment, on the ${CARDS[b.card].n}`:nameOf(b,b.id)}</h3>
+ ${open?`<p><span class="tag t${grade(b)}">${GRADE[grade(b)]}</span> ${b.gap<.005?'':`<b>Best move: ${nameOf(b,b.best)}.</b> Yours cost about ${usd2(b.gap)} more on average.`}</p><p>${reason(f)}</p>${b.stolen&&grade(b)===0?'<p>The thief still got this one. That was bad luck, not a bad choice.</p>':''}${!b.stolen&&b.id[0]==='l'&&grade(b)===2?'<p>It turned out safe this time. That was good luck.</p>':''}
+ <div><h3 style="font-size:17px;margin-bottom:8px">Average cost from here to the end, for each move you had</h3>${bars([...b.o].sort((x,y)=>x.q-y.q).map(x=>({t:nameOf(b,x.id)+(x.id===b.id?' (you)':''),v:x.q,s:usd2(x.q),c:x.id===b.best?'b':x.id===b.id?'me':''})),max)}</div>`:'<p>On this level, reviews open when the game ends, so they do not give away what is coming.</p>'}
+ <p class="codes">Code of the block before: <code>${b.prev.slice(0,16)}…</code><br>Code of this block: <code>${b.hash.slice(0,16)}…</code>${now[pick]!==b.hash?`<br>Code it works out to now: <code>${now[pick].slice(0,16)}…</code>`:''}</p>
+ <div>${bad<0?'<button id="tamper">Secretly change this amount to $999</button>':'<button class="go" id="undo">Undo the change</button>'}</div>`;
+ if($('tamper'))$('tamper').onclick=()=>{b.was=b.amt;b.amt=999;record()};
+ if($('undo'))$('undo').onclick=()=>{heal(t);record()}}
+const heal=t=>t.blocks.forEach(b=>{if(b.was!=null){b.amt=b.was;delete b.was}});
+
+function go(l){S.lv=l;G=S.g[l]=S.g[l]||fresh(l);T=G.tries[G.tries.length-1];see=G.tries.length-1;pick=-1;G.tries.forEach(heal);draw();save()}
+$('lv').onclick=e=>{const l=e.target.dataset.l;if(l!=null)go(+l)};
+$('tr').onclick=e=>{const t=e.target.dataset.t;if(t!=null){see=+t;pick=-1;record()}};
+$('chain').onclick=e=>{const b=e.target.closest('button');if(b){pick=+b.dataset.b;const x=$('chain').scrollLeft;record();$('chain').scrollLeft=x;$('chain').querySelector(`[data-b="${pick}"]`).focus({preventScroll:true})}};
+$('board').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b||b.disabled)return;const m=b.dataset.m;heal(T);move(G,T,m);see=G.tries.length-1;pick=-1;draw();save();$('chain').scrollLeft=1e6;
+ ($('board').querySelector(`[data-m="${m}"]:not(:disabled)`)||$('board').querySelector('[data-m]:not(:disabled)')||$('again'))?.focus({preventScroll:true})});
+
+/* ---------- Guide and page switching ---------- */
+$('hero').innerHTML=scene({on:0,uses:[5,5],bad:true}).replace('id="thief"','id="thief2" style="transform:translateY(-62px)"').replaceAll('"c"','"c2"').replaceAll('#c)','#c2)');
+$('three').innerHTML=LOCKS.map((l,k)=>`<div>${ICON[k]}<b>${l}</b><span>${pct(RISK.mid[k])} theft chance</span></div>`).join('');$('fees').innerHTML=feeTable();
+function view(v,top){$('guide').hidden=v!=='guide';$('play').hidden=v!=='play';document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));if(top)scrollTo(0,0)}
+const route=()=>view(location.hash==='#play'?'play':'guide',true);addEventListener('hashchange',route);
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{try{history.replaceState(null,'','#'+b.dataset.v)}catch{}view(b.dataset.v,true)});
+const boot=d=>{try{const s=d?.v===5?d:JSON.parse(localStorage.getItem(KEY));if(s?.v===5)S=s}catch{}go(S.lv);view(location.hash==='#play'?'play':'guide')};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body>
+</html>
